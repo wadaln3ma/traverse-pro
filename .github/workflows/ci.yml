@@ -16,7 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
-      - run: dotnet build src/TraversePro/TraversePro.csproj -c Release
+      # Esri's packaging step needs Visual Studio's MSBuild; `dotnet build` can't run it.
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild src/TraversePro/TraversePro.csproj /restore /p:Configuration=Release /v:minimal
       - name: Find the add-in file
         shell: pwsh
         run: Get-ChildItem -Recurse -Filter *.esriAddinX | Select-Object FullName, Length
