@@ -1,0 +1,40 @@
+<ArcGIS defaultAssembly="TraversePro.dll" defaultNamespace="TraversePro"
+        xmlns="http://schemas.esri.com/DADF/Registry"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://schemas.esri.com/DADF/Registry file:///C:/Program%20Files/ArcGIS/Pro/bin/ArcGIS.Desktop.Framework.xsd">
+  <AddInInfo id="{42e4d1a1-4d46-4043-8132-44ab2f3fe2d6}" version="1.0" desktopVersion="3.4.55405">
+    <Name>Traverse for ArcGIS Pro</Name>
+    <Description>Enter a survey traverse, adjust it by compass, transit or least squares, and write the stations and legs to your geodatabase.</Description>
+    <Image>Images\Traverse32.png</Image>
+    <Author>Abdulrahman Hamad</Author>
+    <Company>github.com/wadaln3ma/traverse-pro</Company>
+    <Date>12/19/2026</Date>
+    <Subject>Editing</Subject>
+  </AddInInfo>
+  <modules>
+    <insertModule id="TraversePro_Module" className="Module1" autoLoad="false" caption="Traverse">
+      <tabs>
+        <tab id="TraversePro_Tab" caption="Traverse" keytip="TV">
+          <group refID="TraversePro_Group" />
+        </tab>
+      </tabs>
+      <groups>
+        <group id="TraversePro_Group" caption="Survey" appearsOnAddInTab="false" keytip="S">
+          <button refID="TraversePro_ShowButton" size="large" />
+        </group>
+      </groups>
+      <controls>
+        <button id="TraversePro_ShowButton" caption="Traverse" className="ShowTraverseButton" loadOnClick="true"
+                smallImage="Images\Traverse16.png" largeImage="Images\Traverse32.png" keytip="T">
+          <tooltip heading="Traverse">Enter, adjust and map a survey traverse.<disabledText /></tooltip>
+        </button>
+      </controls>
+      <dockPanes>
+        <dockPane id="TraversePro_TraverseDockpane" caption="Traverse" className="TraverseDockpaneViewModel"
+                  dock="group" dockWith="esri_core_projectContentsDockPane">
+          <content className="TraverseDockpaneView" />
+        </dockPane>
+      </dockPanes>
+    </insertModule>
+  </modules>
+</ArcGIS>

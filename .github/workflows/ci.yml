@@ -9,3 +9,19 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
       - run: dotnet test tests/Traverse.Core.Tests -c Release
+  addin:
+    name: Add-in build (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet build src/TraversePro/TraversePro.csproj -c Release
+      - name: Find the add-in file
+        shell: pwsh
+        run: Get-ChildItem -Recurse -Filter *.esriAddinX | Select-Object FullName, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TraversePro-addin
+          path: '**/bin/Release/**/*.esriAddinX'
+          if-no-files-found: error

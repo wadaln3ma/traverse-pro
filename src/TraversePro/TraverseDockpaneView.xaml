@@ -1,0 +1,123 @@
+<UserControl x:Class="TraversePro.TraverseDockpaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:extensions="clr-namespace:ArcGIS.Desktop.Extensions;assembly=ArcGIS.Desktop.Extensions"
+             mc:Ignorable="d" d:DesignHeight="900" d:DesignWidth="360">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <extensions:DesignOnlyResourceDictionary Source="pack://application:,,,/ArcGIS.Desktop.Framework;component\Themes\Default.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="Label" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Esri_TextStyleSubduedBrush}" />
+        <Setter Property="Margin" Value="0,8,0,2" />
+      </Style>
+      <Style x:Key="Heading" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Esri_TextStyleDefaultBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,14,0,4" />
+      </Style>
+      <Style TargetType="TextBox">
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="FontFamily" Value="Consolas" />
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="10">
+
+      <TextBlock Style="{StaticResource Heading}" Margin="0,0,0,4" Text="Traverse" />
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0"><TextBlock Style="{StaticResource Label}" Text="Type" /><ComboBox ItemsSource="{Binding KindOptions}" SelectedIndex="{Binding Kind}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Adjustment" /><ComboBox ItemsSource="{Binding MethodOptions}" SelectedIndex="{Binding Method}" /></StackPanel>
+        <StackPanel Grid.Column="4"><TextBlock Style="{StaticResource Label}" Text="Angles in" /><ComboBox ItemsSource="{Binding UnitOptions}" SelectedIndex="{Binding Unit}" /></StackPanel>
+      </Grid>
+
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0"><TextBlock Style="{StaticResource Label}" Text="Start easting" /><TextBox Text="{Binding StartE, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Start northing" /><TextBox Text="{Binding StartN, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+      </Grid>
+      <TextBlock Style="{StaticResource Label}" Text="Backsight azimuth" />
+      <TextBox Text="{Binding Backsight, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding BacksightHint}" />
+      <TextBlock Foreground="{DynamicResource Esri_TextStyleSubduedBrush}" FontSize="11" Text="{Binding BacksightHint}" />
+
+      <StackPanel Visibility="{Binding LinkVisibility}">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0"><TextBlock Style="{StaticResource Label}" Text="End easting" /><TextBox Text="{Binding EndE, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+          <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="End northing" /><TextBox Text="{Binding EndN, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+        </Grid>
+        <TextBlock Style="{StaticResource Label}" Text="Foresight azimuth at the end (optional, checks the angles)" TextWrapping="Wrap" />
+        <TextBox Text="{Binding EndAzimuth, UpdateSourceTrigger=PropertyChanged}" />
+      </StackPanel>
+
+      <TextBlock Style="{StaticResource Label}" Text="Distance scale factor (ground to grid)" />
+      <TextBox Text="{Binding Scale, UpdateSourceTrigger=PropertyChanged}" />
+
+      <TextBlock Style="{StaticResource Heading}" Text="Field book" />
+      <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True"
+                HeadersVisibility="Column" MinHeight="120" MaxHeight="320" FontFamily="Consolas" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Station" Binding="{Binding Name}" Width="*" />
+          <DataGridTextColumn Header="Angle right" Binding="{Binding Angle}" Width="1.4*" />
+          <DataGridTextColumn Header="Distance (m)" Binding="{Binding Distance}" Width="1.3*" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <WrapPanel Margin="0,6,0,0">
+        <Button Content="Paste" Command="{Binding PasteCommand}" Style="{DynamicResource Esri_Button}" Margin="0,0,6,6" ToolTip="Lines of: name, angle, distance (commas, tabs or semicolons)" />
+        <Button Content="Add row" Command="{Binding AddCommand}" Style="{DynamicResource Esri_Button}" Margin="0,0,6,6" />
+        <Button Content="Example" Command="{Binding ExampleCommand}" Style="{DynamicResource Esri_Button}" Margin="0,0,6,6" />
+        <Button Content="Clear" Command="{Binding ClearCommand}" Style="{DynamicResource Esri_Button}" Margin="0,0,6,6" />
+      </WrapPanel>
+
+      <Expander Header="Precision and tolerances" Margin="0,8,0,0" Foreground="{DynamicResource Esri_TextStyleDefaultBrush}">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0"><TextBlock Style="{StaticResource Label}" Text="Angular limit per √n (″ or cc)" TextWrapping="Wrap" /><TextBox Text="{Binding TolPerRootN, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Required precision 1 :" /><TextBox Text="{Binding TolRatio, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+          </Grid>
+          <Grid Visibility="{Binding LsqVisibility}">
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0"><TextBlock Style="{StaticResource Label}" Text="Angle σ" /><TextBox Text="{Binding SdAngle, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Distance σ mm" /><TextBox Text="{Binding SdMm, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+            <StackPanel Grid.Column="4"><TextBlock Style="{StaticResource Label}" Text="+ ppm" /><TextBox Text="{Binding SdPpm, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+          </Grid>
+        </StackPanel>
+      </Expander>
+
+      <Button Content="Compute" Command="{Binding ComputeCommand}" Style="{DynamicResource Esri_Button}" Margin="0,12,0,0" Padding="10,6" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Esri_TextStyleDefaultBrush}" />
+
+      <TextBox Text="{Binding Report, Mode=OneWay}" IsReadOnly="True" TextWrapping="NoWrap" FontSize="11" Margin="0,8,0,0"
+               HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="260" />
+      <DataGrid ItemsSource="{Binding Results}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                Margin="0,8,0,0" FontFamily="Consolas" MaxHeight="260" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Station" Binding="{Binding Station}" />
+          <DataGridTextColumn Header="Easting" Binding="{Binding Easting}" />
+          <DataGridTextColumn Header="Northing" Binding="{Binding Northing}" />
+          <DataGridTextColumn Header="σE mm" Binding="{Binding SigmaE}" />
+          <DataGridTextColumn Header="σN mm" Binding="{Binding SigmaN}" />
+          <DataGridTextColumn Header="95% ellipse mm" Binding="{Binding Ellipse}" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <TextBlock Style="{StaticResource Heading}" Text="Write to the map" />
+      <TextBlock Style="{StaticResource Label}" Margin="0,0,0,2" Text="Name for the new feature classes" />
+      <TextBox Text="{Binding LayerName, UpdateSourceTrigger=PropertyChanged}" />
+      <TextBlock Foreground="{DynamicResource Esri_TextStyleSubduedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                 Text="Stations and legs go into the project's default geodatabase, in the map's coordinate system." />
+      <WrapPanel Margin="0,8,0,0">
+        <Button Content="Write stations and legs" Command="{Binding WriteCommand}" Style="{DynamicResource Esri_Button}" Margin="0,0,6,6" />
+        <Button Content="Copy report" Command="{Binding CopyCommand}" Style="{DynamicResource Esri_Button}" Margin="0,0,6,6" />
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
